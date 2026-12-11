@@ -457,7 +457,7 @@ function vipPop(){
   var old=document.getElementById("vip");if(old)old.remove();
   var el=document.createElement("div");el.id="vip";el.setAttribute("role","dialog");el.setAttribute("aria-label","Sorpresa");
   var em="";for(var i=0;i<18;i++)em+='<span style="left:'+Math.round(Math.random()*96)+'%;animation-delay:'+(Math.random()*1.4).toFixed(2)+'s;font-size:'+(22+Math.round(Math.random()*20))+'px">'+["💪","🔥","😍","🍑","💦","⭐"][i%6]+'</span>';
-  el.innerHTML='<div class="vipem">'+em+'</div><div class="vipcard"><div class="viptop">🚨 ALLERTA VIP 🚨</div><img src="vip.webp" alt=""><div class="vipbot">Attenzione: tartaruga in sala 🐢💪</div></div>';
+  el.innerHTML='<div class="vipem">'+em+'</div><div class="vipcard"><div class="viptop">⚠️ Errore 104 ⚠️</div><img src="vip.webp" alt=""><div class="vipbot">Scherzo, buon anno da Fede! 🎉</div></div>';
   document.body.appendChild(el);buzz([60,40,60,40,120]);
   function bye(){if(!el.parentNode)return;el.classList.add("out");setTimeout(function(){el.remove()},450)}
   el.addEventListener("click",bye);setTimeout(bye,3000);
