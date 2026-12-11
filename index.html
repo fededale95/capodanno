@@ -383,6 +383,9 @@ var toastT=null;
 function toast(m,bad){var old=document.querySelector(".toast");if(old)old.remove();var t=document.createElement("div");t.className="toast"+(bad?" bad":"");t.setAttribute("role","status");t.textContent=m;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){t.remove()},bad?4500:2800)}
 function errMsg(e){var m=(e&&e.message)||String(e||"");if(/fetch|network|load failed/i.test(m))return"Connessione assente: riprova tra un attimo.";return m}
 function rpc(fn,args){return sb.rpc(fn,args||{}).then(function(r){if(r.error)throw r.error;return r.data})}
+// errori temporanei (rete, database occupato): si riprova da soli
+function transient(e){var m=(e&&e.message)||"",c=e&&e.code;return c==="40P01"||c==="40001"||c==="55P03"||c==="57014"||/deadlock|statement timeout|Failed to fetch|NetworkError|Load failed|network/i.test(m)}
+function rpcRetry(fn,args,n){return rpc(fn,args).catch(function(e){if(n>0&&transient(e))return new Promise(function(r){setTimeout(r,600+Math.random()*1400)}).then(function(){return rpcRetry(fn,args,n-1)});throw e})}
 function buzz(ms){try{if(navigator.vibrate)navigator.vibrate(ms||60)}catch(e){}}
 
 /* ---------- state ---------- */
@@ -828,7 +831,9 @@ function pickOk(){
 function send(g){
   var d=draft(g),payload=g===1?{indovinelli:d.ind||{},costume:d.costume,gadget:d.gadget}:{squadra:d.squadra,divertente:d.divertente};
   ui.busy=true;render();
-  rpc("cap_invia",{p_pin:sess.pin,p_id:sess.id,p_token:sess.token,p_gioco:g,p_dati:payload}).then(function(){
+  rpcRetry("cap_invia",{p_pin:sess.pin,p_id:sess.id,p_token:sess.token,p_gioco:g,p_dati:payload},4)
+  .catch(function(e){if(/già confermato/.test(e.message||""))return;throw e})   // il primo tentativo era andato a buon fine
+  .then(function(){
     ui.busy=false;ui.modal=null;confetti();buzz(80);return loadUser();
   }).then(render).catch(function(e){ui.busy=false;ui.modal=null;if(/PIN errato|SESSIONE/.test(e.message||""))userErr(e);else{toast(errMsg(e),true);loadUser();render()}});
 }
