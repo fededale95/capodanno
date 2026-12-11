@@ -511,7 +511,7 @@ function viewNames(){
   return'<h2 class="sec">Chi sei?</h2><p class="lead">Tocca il tuo nome per entrare alla festa.</p>'+
     '<div class="names">'+ui.names.map(function(p){
       return'<button class="name'+(p.occupato?" taken":"")+'" data-act="pick" data-id="'+p.id+'"'+(p.occupato?' aria-disabled="true"':'')+'><span class="n">'+esc(p.nome)+'</span><span class="st">'+(p.occupato?"già dentro":'<span class="star">★</span> tocca per entrare')+'</span></button>'}).join("")+'</div>'+
-    '<div style="margin-top:16px;text-align:center"><button class="linkbtn" data-act="forgetPin">Cambia PIN</button></div>'+installButton();
+    '<div style="margin-top:16px;text-align:center"><button class="linkbtn" data-act="forgetPin">Esci</button></div>'+installButton();
 }
 function presenceGrid(list,mode){
   return'<div class="grid">'+list.map(function(p){
