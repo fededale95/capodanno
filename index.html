@@ -629,14 +629,16 @@ function viewTeamGame(f){
   var teamsH='<div class="teams">'+others.map(function(s){
     return'<button class="team'+(d.squadra===s?" on":"")+'" style="--tc:'+teamColor(s,sq)+'" data-act="tsq" data-s="'+esc(s)+'" aria-pressed="'+(d.squadra===s)+'"><span class="chk">'+(d.squadra===s?"✓":"")+'</span><div class="tn" style="color:'+teamColor(s,sq)+'">'+esc(s)+'</div><ul>'+(t[s]||[]).map(function(p){return'<li>'+esc(p.personaggio)+' <span style="opacity:.7">· '+esc(p.nome)+'</span></li>'}).join("")+'</ul></button>'}).join("")+'</div>'+
     '<p class="mine">La tua squadra è <b style="color:'+teamColor(me.squadra,sq)+'">'+esc(me.squadra)+'</b>: non puoi votarla.</p>';
-  var funnyH='<div class="funny">'+sq.map(function(s){
+  // il più divertente si sceglie solo tra i componenti delle altre squadre
+  if(d.divertente&&!others.some(function(s){return(t[s]||[]).some(function(p){return p.id===d.divertente})}))d.divertente=null;
+  var funnyH='<div class="funny">'+others.map(function(s){
     return'<div class="fgroup" style="--tc:'+teamColor(s,sq)+'"><div class="fh">'+esc(s)+'</div><div class="fchips">'+(t[s]||[]).map(function(p){
       if(p.id===me.id)return'<div class="fchip me" aria-disabled="true"><b>'+esc(p.personaggio)+'</b><span>sei tu</span></div>';
       return'<button class="fchip'+(d.divertente===p.id?" on":"")+'" data-act="tdiv" data-id="'+p.id+'" aria-pressed="'+(d.divertente===p.id)+'"><b>'+esc(p.personaggio)+'</b><span>'+esc(p.nome)+'</span></button>'}).join("")+'</div></div>'}).join("")+'</div>';
   var div=d.divertente?data.partecipanti.filter(function(p){return p.id===d.divertente})[0]:null;
   return gameTitle(f)+'<p class="lead">Vota la squadra che ti è piaciuta di più e poi il personaggio più divertente. Ogni voto vale 1 punto.</p>'+
     '<div class="card"><div class="k">1 · Vota una squadra</div><div style="height:10px"></div>'+teamsH+'</div>'+
-    '<div class="card"><div class="k">2 · Il personaggio più divertente</div><div style="height:10px"></div>'+funnyH+'</div>'+
+    '<div class="card"><div class="k">2 · Il personaggio più divertente</div><p class="mine" style="margin:8px 0 10px">Scegli tra i componenti delle altre squadre.</p>'+funnyH+'</div>'+
     '<div class="bar"><div class="wrap"><div class="info">🏆 <b>'+(d.squadra?esc(d.squadra):"—")+'</b> · 😂 <b>'+(div?esc(div.personaggio):"—")+'</b></div><button class="btn primary" data-act="tconfirm" data-g="'+f+'">Conferma</button></div></div>';
 }
 /* inizio Gioco 2: finta estrazione delle squadre, poi composizione, poi voto */
