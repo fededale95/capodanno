@@ -321,6 +321,27 @@ button.step:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .show .rrow .rt{font-size:clamp(26px,4vw,38px)}
 .show .tscore{opacity:0;animation:reveal .6s forwards}
 @keyframes reveal{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+.click{cursor:pointer;transition:transform .12s,border-color .12s}
+.click:hover{transform:translateY(-2px)}
+.rrow.click:hover{border-color:var(--gold)}
+.click:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.k .hint{text-transform:none;letter-spacing:0;font-weight:600;color:#7d77a8}
+.modal.det{width:min(480px,100%)}
+.dhead{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.dpos{font-family:var(--f-display);font-weight:900;font-size:30px;color:var(--gold);flex:none}
+.dwho{flex:1;min-width:0}
+.dwho h2{margin:0;font-size:26px;overflow-wrap:anywhere}
+.dsub{font-size:13.5px;color:var(--muted)}
+.dtot{font-family:var(--f-display);font-weight:900;font-size:34px;line-height:1;text-align:right;flex:none}
+.dtot small{display:block;font-family:var(--f-body);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.dg{background:var(--surface-2);border-radius:12px;padding:8px 12px;margin-top:8px}
+.dgh{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);padding-bottom:4px}
+.dgh .dgs{color:var(--muted);font-weight:700}
+.dl2{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:14.5px}
+.dgh + .dl2{border-top:0}
+.dl2 span{color:var(--muted);min-width:0}
+.dl2 span b{color:var(--ink)}
+.dnote{font-size:12.5px;margin:10px 0 0!important}
 .show .close{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;z-index:2}
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:80;background:#2a2766;border:1px solid rgba(244,201,93,.5);color:var(--ink);padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);font-weight:600;font-size:14.5px;max-width:calc(100% - 32px);animation:up .25s}
@@ -446,24 +467,55 @@ function chipsOf(g){
   if(g.admin)out.push("⭐ gioco 5 "+(g.admin>0?"+":"")+g.admin);
   return out.map(function(s){return'<span class="chip">'+esc(s)+'</span>'}).join("");
 }
-function teamScoreHtml(c,style){
+function ck(on,act,key,val,label){return on?' role="button" tabindex="0" data-act="'+act+'" data-'+key+'="'+esc(val)+'" aria-label="'+esc(label)+'"':''}
+function teamScoreHtml(c,style,click){
   var all=(c.squadre||[]).map(function(t){return t.nome});
   return'<div class="tscore"'+(style||"")+'>'+teamRanking(c).map(function(t){
-    return'<div class="ts" style="--tc:'+teamColor(t.nome,all)+'"><div class="tsr">'+(t.pos===1?"🏆 ":"")+t.pos+'°</div><div class="tsn">'+esc(t.nome)+'</div><div class="tsp num">'+t.punti+'</div><div class="tsl">punt'+(t.punti===1?"o":"i")+'</div></div>'}).join("")+'</div>';
+    return'<div class="ts'+(click?" click":"")+'" style="--tc:'+teamColor(t.nome,all)+'"'+ck(click,"tdet","s",t.nome,"Dettaglio punti "+t.nome)+'><div class="tsr">'+(t.pos===1?"🏆 ":"")+t.pos+'°</div><div class="tsn">'+esc(t.nome)+'</div><div class="tsp num">'+t.punti+'</div><div class="tsl">punt'+(t.punti===1?"o":"i")+'</div></div>'}).join("")+'</div>';
 }
-function rowHtml(g,style){
-  return'<div class="rrow'+(g.pos<=3?" top":"")+'"'+(style||"")+'><div class="rp num">'+g.pos+'</div><div><div class="rn">'+esc(g.nome)+' <span>· '+esc(g.personaggio||"")+'</span></div><div class="chips">'+chipsOf(g)+'</div></div><div class="rt num">'+g.tot+'<small>punti</small></div></div>';
+function rowHtml(g,style,click){
+  return'<div class="rrow'+(g.pos<=3?" top":"")+(click?" click":"")+'"'+(style||"")+ck(click,"pdet","id",g.id,"Dettaglio punti "+g.nome)+'><div class="rp num">'+g.pos+'</div><div><div class="rn">'+esc(g.nome)+' <span>· '+esc(g.personaggio||"")+'</span></div><div class="chips">'+chipsOf(g)+'</div></div><div class="rt num">'+g.tot+'<small>punti</small></div></div>';
 }
 function podiumHtml(list){
   if(list.length<3)return"";
-  function pod(g,cls,crown){return'<div class="pod '+cls+'"><div class="crown">'+crown+'</div><div class="pn">'+esc(g.nome)+'</div><div class="pc">'+esc(g.personaggio||"")+'</div><div class="blk">'+g.pos+'<span class="pt num">'+g.tot+' pt</span></div></div>'}
+  function pod(g,cls,crown){return'<div class="pod click '+cls+'"'+ck(true,"pdet","id",g.id,"Dettaglio punti "+g.nome)+'><div class="crown">'+crown+'</div><div class="pn">'+esc(g.nome)+'</div><div class="pc">'+esc(g.personaggio||"")+'</div><div class="blk">'+g.pos+'<span class="pt num">'+g.tot+' pt</span></div></div>'}
   return'<div class="podium">'+pod(list[1],"p2","🥈")+pod(list[0],"p1","👑")+pod(list[2],"p3","🥉")+'</div>';
 }
 function classificaHtml(c){
   var list=ranking(c);
-  return'<div class="k" style="margin-top:16px">Squadre</div>'+teamScoreHtml(c)+
-    '<div class="k" style="margin-top:20px">Classifica individuale</div>'+podiumHtml(list)+
-    '<div class="rank">'+list.map(function(g){return rowHtml(g)}).join("")+'</div>';
+  return'<div class="k" style="margin-top:16px">Squadre <span class="hint">· tocca per il dettaglio</span></div>'+teamScoreHtml(c,"",true)+
+    '<div class="k" style="margin-top:20px">Classifica individuale <span class="hint">· tocca un nome per il dettaglio</span></div>'+podiumHtml(list)+
+    '<div class="rank">'+list.map(function(g){return rowHtml(g,"",true)}).join("")+'</div>';
+}
+/* dettaglio punti */
+function curClassifica(){return ui.admin?(adata&&adata.classifica):(data&&data.classifica)}
+function dline(label,n){return'<div class="dl2"><span>'+label+'</span><b class="num">'+(n>0?"+":"")+n+'</b></div>'}
+function dgame(f,lines,sub){return'<div class="dg"><div class="dgh"><span>Gioco '+f+' · '+esc(GIOCHI[f])+'</span><b class="num">'+sub+' pt</b></div>'+lines+'</div>'}
+function playerDetailHtml(id){
+  var c=curClassifica();if(!c)return"";
+  var g=ranking(c).filter(function(x){return x.id===id})[0];if(!g)return"";
+  var gi=g.giochi,sq=(c.squadre||[]).map(function(t){return t.nome}),h="";
+  function gv(f,k){return gi&&gi[f]?gi[f][k]||0:0}
+  var c1=gi?gv(1,"costume"):g.costume,g1=gi?gv(1,"gadget"):g.gadget;
+  h+=dgame(1,dline("🎭 Personaggi indovinati",g.indovinati)+dline("👗 Voti miglior costume",c1)+dline("🎁 Voti miglior gadget",g1),g.indovinati+c1+g1);
+  if(gi){[2,3,4,6].forEach(function(f){var d=gv(f,"divertente");if(f===6)h+=dgame(5,dline("⭐ Punti assegnati dall’admin",g.admin),g.admin);h+=dgame(f,dline("😂 Voti personaggio più divertente",d),d)})}
+  else h+='<div class="dg"><div class="dgh"><span>Giochi 2, 3, 4, 6</span><b class="num">'+g.divertente+' pt</b></div>'+dline("😂 Voti personaggio più divertente",g.divertente)+'</div>'+dgame(5,dline("⭐ Punti assegnati dall’admin",g.admin),g.admin);
+  var col=teamColor(g.squadra,sq);
+  return'<div class="overlay" data-act="closeModal"><div class="modal det" role="dialog" aria-modal="true" aria-label="Dettaglio punti di '+esc(g.nome)+'">'+
+    '<div class="dhead"><div class="dpos num">'+g.pos+'°</div><div class="dwho"><h2>'+esc(g.nome)+'</h2><div class="dsub">'+esc(g.personaggio||"")+(g.squadra?' · <span style="color:'+col+'">'+esc(g.squadra)+'</span>':'')+'</div></div><div class="dtot num">'+g.tot+'<small>punti</small></div></div>'+
+    h+'<p class="dnote">I voti alle squadre contano solo nella classifica delle squadre.</p><div class="row"><button class="btn primary" data-act="closeModal">Chiudi</button></div></div></div>';
+}
+function teamDetailHtml(name){
+  var c=curClassifica();if(!c)return"";
+  var t=teamRanking(c).filter(function(x){return x.nome===name})[0];if(!t)return"";
+  var sq=(c.squadre||[]).map(function(x){return x.nome}),col=teamColor(t.nome,sq),h="";
+  if(t.giochi)[2,3,4,6].forEach(function(f){var n=t.giochi[f]||0;h+='<div class="dl2"><span>Gioco '+f+' · '+esc(GIOCHI[f])+'</span><b class="num">'+n+' pt</b></div>'});
+  var mem=ranking(c).filter(function(g){return g.squadra===t.nome});
+  return'<div class="overlay" data-act="closeModal"><div class="modal det" role="dialog" aria-modal="true" aria-label="Dettaglio squadra '+esc(t.nome)+'">'+
+    '<div class="dhead"><div class="dpos num">'+t.pos+'°</div><div class="dwho"><h2 style="color:'+col+'">'+esc(t.nome)+'</h2><div class="dsub">'+mem.length+' componenti</div></div><div class="dtot num">'+t.punti+'<small>punti</small></div></div>'+
+    (h?'<div class="dg"><div class="dgh"><span>Voti ricevuti per gioco</span></div>'+h+'</div>':'')+
+    '<div class="dg"><div class="dgh"><span>Componenti</span><span class="dgs">punti individuali</span></div>'+mem.map(function(g){return'<div class="dl2"><span><b>'+esc(g.nome)+'</b> · '+esc(g.personaggio||"")+'</span><b class="num">'+g.tot+'</b></div>'}).join("")+'</div>'+
+    '<div class="row"><button class="btn primary" data-act="closeModal">Chiudi</button></div></div></div>';
 }
 function showHtml(c){
   var list=ranking(c),n=list.length;
@@ -678,6 +730,8 @@ function modalHtml(){
     return wrap('<h2>Confermi i voti?</h2><div class="sum"><div><span>🏆 Squadra</span><b>'+esc(dd.squadra)+'</b></div><div><span>😂 Più divertente</span><b>'+esc(dv?dv.personaggio:"—")+'</b></div></div><p>Dopo la conferma non potrai più cambiarli.</p><div class="row"><button class="btn" data-act="closeModal">Ricontrolla</button><button class="btn primary" data-act="send" data-g="'+m.g+'"'+(ui.busy?" disabled":"")+'>'+(ui.busy?"Invio…":"Conferma")+'</button></div>',"Conferma voti");
   }
   if(m.kind==="jump")return wrap('<h2>'+esc(m.title)+'</h2><p>'+m.text+'</p><div class="row"><button class="btn" data-act="closeModal">Annulla</button><button class="btn primary" data-act="jumpok" data-f="'+m.f+'"'+(ui.busy?" disabled":"")+'>'+esc(m.ok)+'</button></div>',m.title);
+  if(m.kind==="pdet")return playerDetailHtml(m.id);
+  if(m.kind==="tdet")return teamDetailHtml(m.s);
   if(m.kind==="reset")return wrap('<h2>Reset totale?</h2><p>Si cancellano <b>tutti</b> i voti, le risposte e i punti, si liberano i nomi e si torna alla sala d’attesa. Non si può annullare.</p><div class="field"><label for="r-conf">Scrivi RESET per confermare</label><input id="r-conf" autocomplete="off" autocapitalize="characters"></div><div class="row"><button class="btn" data-act="closeModal">Annulla</button><button class="btn danger" data-act="resetok"'+(ui.busy?" disabled":"")+'>Cancella tutto</button></div>',"Reset totale");
   return"";
 }
@@ -823,6 +877,8 @@ root.addEventListener("click",function(e){
   if(act==="tdiv"){var g2=data.fase,dv=draft(g2),idv=+t.getAttribute("data-id");dv.divertente=dv.divertente===idv?null:idv;saveDraft();render();return}
   if(act==="tconfirm"){var gg=+t.getAttribute("data-g"),dc=draft(gg);if(!dc.squadra||!dc.divertente){toast(!dc.squadra?"Scegli una squadra da votare.":"Scegli il personaggio più divertente.",true);return}ui.modal={kind:"team",g:gg};render();return}
   if(act==="send"){send(+t.getAttribute("data-g"));return}
+  if(act==="pdet"){ui.modal={kind:"pdet",id:+t.getAttribute("data-id")};render();return}
+  if(act==="tdet"){ui.modal={kind:"tdet",s:t.getAttribute("data-s")};render();return}
   if(act==="intro"){var di=draft(2);di.intro=+t.getAttribute("data-s");saveDraft();render();window.scrollTo({top:0});return}
   /* admin */
   if(act==="atab"){ui.atab=t.getAttribute("data-t");render();window.scrollTo({top:0});return}
@@ -857,6 +913,7 @@ root.addEventListener("keydown",function(e){
   if(e.key==="Enter"&&e.target.hasAttribute&&e.target.hasAttribute("data-g1")){e.preventDefault();var all=[].slice.call(root.querySelectorAll("[data-g1]")),i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else e.target.blur()}
 });
 document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.getAttribute&&e.target.getAttribute("role")==="button"&&e.target.hasAttribute("data-act")){e.preventDefault();e.target.click();return}
   if(e.key==="Escape"){if(ui.show){ui.show=false;render();return}if(ui.modal){ui.modal=null;render();return}}
   // tastiera fisica sul PIN
   if(!ui.admin&&!sess.pin&&!ui.modal&&!ui.booting&&sb){
