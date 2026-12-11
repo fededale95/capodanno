@@ -737,7 +737,8 @@ function modalHtml(){
 }
 
 /* ---------- render ---------- */
-function typing(){var a=document.activeElement;return a&&root.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)}
+// rimanda gli aggiornamenti solo mentre si scrive in un campo di testo (non per i menu a tendina)
+function typing(){var a=document.activeElement;return!!(a&&root.contains(a)&&(a.tagName==="TEXTAREA"||(a.tagName==="INPUT"&&/^(text|number|password|search)$/.test(a.type))))}
 function render(){
   ui.dirty=false;
   var a=document.activeElement,fid=a&&root.contains(a)&&a.id?a.id:null,ss=null,se=null;
@@ -797,11 +798,13 @@ function loadAdmin(){
     if(/admin/i.test(e.message||"")){ui.admin=false;adata=null;toast("Questo account non è admin.",true);sb.auth.signOut();render();return}
     ui.netErr=errMsg(e);render()});
 }
-var polling=false;
+var polling=false,pollStart=0;
 function poll(){
+  // controllo di sicurezza: se una richiesta resta appesa (es. telefono bloccato a metà), dopo 10 s si riprova
+  if(polling&&Date.now()-pollStart>10000)polling=false;
   if(!sb||polling||document.visibilityState==="hidden"||ui.booting)return;
   var p=ui.admin?loadAdmin():(sess.pin&&sess.token)?loadUser():sess.pin?loadNames():null;
-  if(!p)return;polling=true;p.then(function(){polling=false},function(){polling=false});
+  if(!p)return;polling=true;pollStart=Date.now();p.then(function(){polling=false},function(){polling=false});
 }
 setInterval(poll,2500);
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")poll()});
@@ -906,7 +909,7 @@ root.addEventListener("input",function(e){
 });
 root.addEventListener("change",function(e){
   var t=e.target;
-  if(t.hasAttribute("data-av")){var v=t.value;adminDo(rpc("cap_admin_vota",{p_gioco:+t.getAttribute("data-g"),p_tipo:t.getAttribute("data-av"),p_dest:v?+v:null}),"Voto dell’admin salvato.")}
+  if(t.hasAttribute("data-av")){var v=t.value;t.blur();adminDo(rpc("cap_admin_vota",{p_gioco:+t.getAttribute("data-g"),p_tipo:t.getAttribute("data-av"),p_dest:v?+v:null}),"Voto dell’admin salvato.")}
 });
 root.addEventListener("keydown",function(e){
   // Invio nel gioco 1 passa al campo successivo
