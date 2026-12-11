@@ -575,7 +575,7 @@ function viewDraw(){
   if(step===0){
     if(!d.drawn){setTimeout(startDraw,0);
       return'<div class="draw card"><div class="k">Estrazione in corso…</div><p class="dl">Sei stato estratto nella squadra:</p><div class="slot">'+esc(sq[0])+'</div>'+waitDots()+'</div>';}
-    return'<div class="draw card revealed" style="--tc:'+teamColor(me.squadra,sq)+'"><div class="k">Estrazione completata</div><p class="dl">Sei stato estratto nella squadra:</p><div class="slot big" style="color:'+teamColor(me.squadra,sq)+'">'+esc(me.squadra)+'</div><p class="dl">Tu sei <b>'+esc(me.personaggio)+'</b></p><button class="btn primary big" data-act="intro" data-s="1">Avanti →</button></div>';
+    return'<div class="draw card revealed" style="--tc:'+teamColor(me.squadra,sq)+'"><div class="k">Estrazione completata</div><p class="dl">Sei stato estratto nella squadra:</p><div class="slot big" style="color:'+teamColor(me.squadra,sq)+'">'+esc(me.squadra)+'</div><p class="dl"><b>'+esc(me.nome)+'</b> ('+esc(me.personaggio)+')</p><button class="btn primary big" data-act="intro" data-s="1">Avanti →</button></div>';
   }
   var t=teamsOf();
   return'<h2 class="sec">Ecco le squadre</h2><p class="lead">Così sono composte le tre squadre della serata.</p><div class="teamlist">'+sq.map(function(s){
