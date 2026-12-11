@@ -1,0 +1,42 @@
+name: Tieni attivo Supabase
+
+on:
+  schedule:
+    - cron: "0 8 * * 1,4"   # lunedì e giovedì alle 8:00 UTC
+  workflow_dispatch:         # permette di avviarlo a mano da "Actions"
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      # Chiama una funzione del database con un PIN finto: basta la risposta "PIN errato"
+      # per dimostrare che il database è sveglio (nessun dato viene letto o modificato).
+      - name: Chiamata al database
+        env:
+          URL: https://kosjzpekkjrxmtkivhaz.supabase.co/rest/v1/rpc/cap_entra
+          KEY: sb_publishable_OFm0w2qkxpqE6iYC6oCioQ__4olB1Vr
+        run: |
+          body=$(curl -s "$URL" -H "apikey: $KEY" -H "Content-Type: application/json" -d '{"p_pin":"keepalive"}')
+          echo "Risposta Supabase: $body"
+          echo "$body" | grep -q "PIN errato"
+
+      # GitHub sospende le attività programmate dopo 60 giorni senza modifiche al repository:
+      # una volta al mese aggiorniamo un piccolo file per evitarlo.
+      - uses: actions/checkout@v5
+      - name: Segno di attività mensile
+        run: |
+          last=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -ge 30 ]; then
+            date -u +"%Y-%m-%d %H:%M UTC" > .github/ultimo-controllo.txt
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add .github/ultimo-controllo.txt
+            git commit -m "Controllo mensile automatico"
+            git push
+          else
+            echo "Ultima modifica recente, niente da fare."
+          fi
