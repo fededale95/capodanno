@@ -2,8 +2,8 @@
 // Copia questi due valori da Supabase: Project Settings > API (oppure "Connect" in alto).
 // La chiave "anon" / "publishable" è pubblica per natura: i dati sono protetti dalle funzioni del database.
 window.CAPODANNO_CONFIG = {
-  SUPABASE_URL: "INSERISCI_QUI_URL",
-  SUPABASE_ANON_KEY: "INSERISCI_QUI_ANON_KEY",
+  SUPABASE_URL: "https://kosjzpekkjrxmtkivhaz.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_OFm0w2qkxpqE6iYC6oCioQ__4olB1Vr",
   ADMIN_DOMAIN: "capodanno.app",   // l'admin entra con "admin" = admin@capodanno.app
 
   NOME_APP: "Capodanno delle Star",
