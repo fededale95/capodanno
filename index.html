@@ -187,6 +187,21 @@ button.step:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .team .chk{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900}
 .team.on .chk{background:var(--tc);border-color:var(--tc);color:#120f2e}
 .mine{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.draw{text-align:center;padding:28px 18px;margin-top:10px}
+.draw .dl{color:var(--muted);font-size:16px;margin:10px 0 6px}
+.draw .dl b{color:var(--ink)}
+.slot{font-family:var(--f-display);font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1.1;margin:6px 0 10px;color:var(--gold)}
+.slot.big{animation:pop .6s;text-shadow:0 0 30px currentColor}
+.draw.revealed{border-color:var(--tc);box-shadow:0 0 40px color-mix(in srgb,var(--tc) 35%,transparent)}
+.draw .btn.big{margin-top:16px}
+.teamlist{display:flex;flex-direction:column;gap:10px}
+.teamlist .card{margin:0;border-left:5px solid var(--tc)}
+.teamlist .tn{font-family:var(--f-display);font-weight:900;font-size:26px;line-height:1.1}
+.teamlist .you{font-family:var(--f-body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--tc);color:#120f2e;border-radius:99px;padding:2px 8px;vertical-align:middle}
+.teamlist ul{margin:8px 0 0;padding:0;list-style:none;font-size:14.5px;color:var(--muted)}
+.teamlist li{padding:2px 0}
+.teamlist li b{color:var(--ink)}
+.teamlist .mine-t{box-shadow:0 0 24px color-mix(in srgb,var(--tc) 30%,transparent)}
 .funny{display:flex;flex-direction:column;gap:14px}
 .fgroup .fh{font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px;color:var(--tc)}
 .fchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -428,13 +443,13 @@ function chipsOf(g){
   if(g.costume)out.push("👗 costume "+g.costume);
   if(g.gadget)out.push("🎁 gadget "+g.gadget);
   if(g.divertente)out.push("😂 divertente "+g.divertente);
-  if(g.admin)out.push("⭐ admin "+(g.admin>0?"+":"")+g.admin);
+  if(g.admin)out.push("⭐ gioco 5 "+(g.admin>0?"+":"")+g.admin);
   return out.map(function(s){return'<span class="chip">'+esc(s)+'</span>'}).join("");
 }
 function teamScoreHtml(c,style){
   var all=(c.squadre||[]).map(function(t){return t.nome});
   return'<div class="tscore"'+(style||"")+'>'+teamRanking(c).map(function(t){
-    return'<div class="ts" style="--tc:'+teamColor(t.nome,all)+'"><div class="tsr">'+(t.pos===1?"🏆 ":"")+t.pos+'°</div><div class="tsn">'+esc(t.nome)+'</div><div class="tsp num">'+t.punti+'</div><div class="tsl">vot'+(t.punti===1?"o":"i")+'</div></div>'}).join("")+'</div>';
+    return'<div class="ts" style="--tc:'+teamColor(t.nome,all)+'"><div class="tsr">'+(t.pos===1?"🏆 ":"")+t.pos+'°</div><div class="tsn">'+esc(t.nome)+'</div><div class="tsp num">'+t.punti+'</div><div class="tsl">punt'+(t.punti===1?"o":"i")+'</div></div>'}).join("")+'</div>';
 }
 function rowHtml(g,style){
   return'<div class="rrow'+(g.pos<=3?" top":"")+'"'+(style||"")+'><div class="rp num">'+g.pos+'</div><div><div class="rn">'+esc(g.nome)+' <span>· '+esc(g.personaggio||"")+'</span></div><div class="chips">'+chipsOf(g)+'</div></div><div class="rt num">'+g.tot+'<small>punti</small></div></div>';
@@ -543,6 +558,31 @@ function viewTeamGame(f){
     '<div class="card"><div class="k">2 · Il personaggio più divertente</div><div style="height:10px"></div>'+funnyH+'</div>'+
     '<div class="bar"><div class="wrap"><div class="info">🏆 <b>'+(d.squadra?esc(d.squadra):"—")+'</b> · 😂 <b>'+(div?esc(div.personaggio):"—")+'</b></div><button class="btn primary" data-act="tconfirm" data-g="'+f+'">Conferma</button></div></div>';
 }
+/* inizio Gioco 2: finta estrazione delle squadre, poi composizione, poi voto */
+var drawTimer=null;
+function startDraw(){
+  if(drawTimer)return;
+  var names=data.squadre.slice(),i=0,t0=Date.now(),mine=data.io.squadra;
+  drawTimer=setInterval(function(){
+    var el=document.querySelector(".slot");if(!el)return;
+    var el2=Date.now()-t0;
+    if(el2>3400){clearInterval(drawTimer);drawTimer=null;var d=draft(2);d.drawn=true;saveDraft();buzz([60,40,120]);render();confetti();return}
+    i=(i+1)%names.length;el.textContent=names[i];el.style.color=teamColor(names[i],names);
+  },110);
+}
+function viewDraw(){
+  var d=draft(2),me=data.io,sq=data.squadre,step=d.intro||0;
+  if(step===0){
+    if(!d.drawn){setTimeout(startDraw,0);
+      return'<div class="draw card"><div class="k">Estrazione in corso…</div><p class="dl">Sei stato estratto nella squadra:</p><div class="slot">'+esc(sq[0])+'</div>'+waitDots()+'</div>';}
+    return'<div class="draw card revealed" style="--tc:'+teamColor(me.squadra,sq)+'"><div class="k">Estrazione completata</div><p class="dl">Sei stato estratto nella squadra:</p><div class="slot big" style="color:'+teamColor(me.squadra,sq)+'">'+esc(me.squadra)+'</div><p class="dl">Tu sei <b>'+esc(me.personaggio)+'</b></p><button class="btn primary big" data-act="intro" data-s="1">Avanti →</button></div>';
+  }
+  var t=teamsOf();
+  return'<h2 class="sec">Ecco le squadre</h2><p class="lead">Così sono composte le tre squadre della serata.</p><div class="teamlist">'+sq.map(function(s){
+    var c=teamColor(s,sq),mineT=s===me.squadra;
+    return'<div class="card tl'+(mineT?" mine-t":"")+'" style="--tc:'+c+'"><div class="tn" style="color:'+c+'">'+esc(s)+(mineT?' <span class="you">la tua squadra</span>':'')+'</div><ul>'+(t[s]||[]).map(function(p){return'<li><b>'+esc(p.personaggio)+'</b> · '+esc(p.nome)+(p.id===me.id?' ⭐':'')+'</li>'}).join("")+'</ul></div>'}).join("")+'</div>'+
+    '<div class="bar"><div class="wrap"><div class="info">Ora tocca a te votare</div><button class="btn primary" data-act="intro" data-s="2">Avanti →</button></div></div>';
+}
 function viewUser(){
   var f=data.fase,done=data.consegnati.indexOf(f)>=0,h=stepsHtml(f,false);
   if(f===0)return h+viewLobby();
@@ -553,6 +593,7 @@ function viewUser(){
   if(f===5)return h+gameTitle(5)+'<div class="msg card"><div class="em">⭐</div><h2>L’admin ti assegna dei punti</h2><p>Qui non devi votare nulla: vai e fai del tuo meglio!</p></div>';
   if(done)return h+gameTitle(f)+'<div class="msg card"><div class="em">✅</div><h2>Risposte inviate!</h2><p>Attendi che l’admin avvii il prossimo gioco.</p>'+waitDots()+'</div>';
   if(f===1)return h+viewG1();
+  if(f===2&&(draft(2).intro||0)<2)return h+gameTitle(2)+viewDraw();
   if(isTeamGame(f))return h+viewTeamGame(f);
   return h;
 }
@@ -582,11 +623,11 @@ function viewAdminSerata(){
         presenceGrid(ps.map(function(p){return{id:p.id,nome:p.nome,sub:p.entrato?(p.consegnati.indexOf(f)>=0?"✓ confermato":"sta votando…"):"non entrato",done:p.consegnati.indexOf(f)>=0,entrato:p.entrato}}),"done")+'</div>';
       var va=a.voti_admin||{};
       if(f===1){
-        h+='<div class="card"><div class="k">Il voto dell’admin</div><div class="avote">'+
+        h+='<div class="card"><div class="k">Il voto dell’admin · obbligatorio</div><div class="avote">'+
           '<div class="field"><label for="av-costume">👗 Miglior costume</label><select id="av-costume" data-av="costume" data-g="1">'+optionsHtml(va["1:costume"])+'</select></div>'+
           '<div class="field"><label for="av-gadget">🎁 Miglior gadget</label><select id="av-gadget" data-av="gadget" data-g="1">'+optionsHtml(va["1:gadget"])+'</select></div></div></div>';
       }else{
-        h+='<div class="card"><div class="k">Il voto dell’admin</div><div class="field"><label for="av-div">😂 Personaggio più divertente</label><select id="av-div" data-av="divertente" data-g="'+f+'">'+optionsHtml(va[f+":divertente"])+'</select></div></div>';
+        h+='<div class="card"><div class="k">Il voto dell’admin · obbligatorio</div><div class="field"><label for="av-div">😂 Personaggio più divertente</label><select id="av-div" data-av="divertente" data-g="'+f+'">'+optionsHtml(va[f+":divertente"])+'</select></div></div>';
       }
     }
   }
@@ -735,7 +776,14 @@ function send(g){
   }).then(render).catch(function(e){ui.busy=false;ui.modal=null;if(/PIN errato|SESSIONE/.test(e.message||""))userErr(e);else{toast(errMsg(e),true);loadUser();render()}});
 }
 function adminDo(p,ok){ui.busy=true;render();return p.then(function(){ui.busy=false;if(ok)toast(ok);return loadAdmin()}).then(render).catch(function(e){ui.busy=false;toast(errMsg(e),true);render()})}
+function adminMissing(f){
+  var va=(adata&&adata.voti_admin)||{};
+  if(f===1&&(!va["1:costume"]||!va["1:gadget"]))return"Prima di andare avanti assegna il tuo voto per 👗 miglior costume e 🎁 miglior gadget.";
+  if(isTeamGame(f)&&!va[f+":divertente"])return"Prima di andare avanti vota il 😂 personaggio più divertente.";
+  return"";
+}
 function askNext(f){
+  var miss0=adminMissing(f);if(miss0){toast(miss0,true);var el=document.querySelector(".avote,[data-av]");if(el)el.scrollIntoView({behavior:"smooth",block:"center"});return}
   var a=adata,ps=a.partecipanti,inN=ps.filter(function(p){return p.entrato}).length,miss=0;
   if(f>=1&&f<=6&&f!==5)miss=ps.filter(function(p){return p.entrato&&p.consegnati.indexOf(f)<0}).length;
   var to=f+1,text;
@@ -775,10 +823,11 @@ root.addEventListener("click",function(e){
   if(act==="tdiv"){var g2=data.fase,dv=draft(g2),idv=+t.getAttribute("data-id");dv.divertente=dv.divertente===idv?null:idv;saveDraft();render();return}
   if(act==="tconfirm"){var gg=+t.getAttribute("data-g"),dc=draft(gg);if(!dc.squadra||!dc.divertente){toast(!dc.squadra?"Scegli una squadra da votare.":"Scegli il personaggio più divertente.",true);return}ui.modal={kind:"team",g:gg};render();return}
   if(act==="send"){send(+t.getAttribute("data-g"));return}
+  if(act==="intro"){var di=draft(2);di.intro=+t.getAttribute("data-s");saveDraft();render();window.scrollTo({top:0});return}
   /* admin */
   if(act==="atab"){ui.atab=t.getAttribute("data-t");render();window.scrollTo({top:0});return}
   if(act==="next"){askNext(adata.fase);return}
-  if(act==="jump"){var jf=+t.getAttribute("data-f");if(jf===adata.fase)return;
+  if(act==="jump"){var jf=+t.getAttribute("data-f");if(jf===adata.fase)return;if(jf>adata.fase){var mj=adminMissing(adata.fase);if(mj){toast(mj,true);return}}
     ui.modal={kind:"jump",f:jf,title:"Passare a “"+(jf===0?"Attesa":jf===7?"Fine":"Gioco "+jf)+"”?",text:"Tutti i telefoni passeranno subito a questa fase. Voti e risposte già dati restano salvati.",ok:"Vai"};render();return}
   if(act==="jumpok"){var to=+t.getAttribute("data-f");ui.modal=null;adminDo(rpc("cap_admin_fase",{p_fase:to}),to===0?"Tornati alla sala d’attesa.":to===7?"Giochi conclusi.":"Gioco "+to+" avviato!").then(function(){if(to===1)confetti()});ui.atab="serata";return}
   if(act==="libera"){var lid=+t.getAttribute("data-id");adminDo(rpc("cap_admin_libera",{p_id:lid}),"Nome liberato.");return}
