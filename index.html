@@ -460,7 +460,7 @@ function vipPop(){
   el.innerHTML='<div class="vipem">'+em+'</div><div class="vipcard"><div class="viptop">⚠️ Errore 104 ⚠️</div><img src="vip.webp" alt=""><div class="vipbot">Scherzo, buon anno da Fede! 🎉</div></div>';
   document.body.appendChild(el);buzz([60,40,60,40,120]);
   function bye(){if(!el.parentNode)return;el.classList.add("out");setTimeout(function(){el.remove()},450)}
-  el.addEventListener("click",bye);setTimeout(bye,3000);
+  el.addEventListener("click",bye);setTimeout(bye,6000);
 }
 function confetti(){
   if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
