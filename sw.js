@@ -1,7 +1,7 @@
 // Service worker de La Notte delle Celebrità: rende l'app installabile e apribile anche con rete scarsa.
 // Strategia "prima la rete": si vedono sempre i file aggiornati; la copia salvata serve solo offline.
 // I dati (Supabase) non passano di qui: sono sempre letti in diretta.
-const CACHE = "notte-celebrita-v7";
+const CACHE = "notte-celebrita-v8";
 const SHELL = ["./", "index.html", "config.js", "logo.png", "hero.webp", "icon-192.png", "manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {

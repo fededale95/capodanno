@@ -10,11 +10,11 @@ window.CAPODANNO_CONFIG = {
 
   // Titoli dei giochi (cambiali quando vuoi)
   GIOCHI: {
-    1: "Impersonifica chi?",
-    2: "Sfida a squadre",
-    3: "Sfida a squadre",
-    4: "Sfida a squadre",
-    5: "La prova dell'admin",
-    6: "Sfida a squadre"
+    1: "Indovina la celebrità",
+    2: "Il summit delle celebrità",
+    3: "La graticola delle celebrità",
+    4: "Il labiale impossibile",
+    5: "Il quiz delle celebrità",
+    6: "Segui il leader"
   }
 };
