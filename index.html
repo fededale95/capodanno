@@ -452,8 +452,11 @@ function iosModal(){
 }
 
 /* ---------- confetti ---------- */
-/* sorpresa per Luigi, Luca C. e Marco quando entrano */
-var VIP=["Luigi","Luca C.","Marco"];
+/* sorpresa "Errore 104" per Luigi, Luca C., Marco, Gianni e l'admin quando entrano:
+   attiva solo dal 31/12/2026 alle 19:00 (ora del telefono). Per provarla prima: aggiungi ?prova104 all'indirizzo */
+var VIP=["Luigi","Luca C.","Marco","Gianni"];
+var VIP_DA=new Date(2026,11,31,19,0,0).getTime();
+function vipOn(){return Date.now()>=VIP_DA||/[?&]prova104\b/.test(location.search)}
 function vipPop(){
   var old=document.getElementById("vip");if(old)old.remove();
   var el=document.createElement("div");el.id="vip";el.setAttribute("role","dialog");el.setAttribute("aria-label","Sorpresa");
@@ -490,8 +493,8 @@ function teamRanking(c){
 function chipsOf(g){
   var out=[];
   if(g.indovinati)out.push("🎭 "+g.indovinati+" indovinat"+(g.indovinati===1?"o":"i"));
-  if(g.costume)out.push("👗 costume "+g.costume);
-  if(g.gadget)out.push("🎁 gadget "+g.gadget);
+  if(g.costume)out.push("🌟 interprete "+g.costume);
+  if(g.gadget)out.push("👗 costume/gadget "+g.gadget);
   if(g.divertente)out.push("😂 divertente "+g.divertente);
   if(g.admin)out.push("⭐ gioco 5 "+(g.admin>0?"+":"")+g.admin);
   return out.map(function(s){return'<span class="chip">'+esc(s)+'</span>'}).join("");
@@ -526,7 +529,7 @@ function playerDetailHtml(id){
   var gi=g.giochi,sq=(c.squadre||[]).map(function(t){return t.nome}),h="";
   function gv(f,k){return gi&&gi[f]?gi[f][k]||0:0}
   var c1=gi?gv(1,"costume"):g.costume,g1=gi?gv(1,"gadget"):g.gadget;
-  h+=dgame(1,dline("🎭 Personaggi indovinati",g.indovinati)+dline("👗 Voti miglior costume",c1)+dline("🎁 Voti miglior gadget",g1),g.indovinati+c1+g1);
+  h+=dgame(1,dline("🎭 Personaggi indovinati",g.indovinati)+dline("🌟 Voti miglior interprete",c1)+dline("👗 Voti miglior costume/gadget",g1),g.indovinati+c1+g1);
   if(gi){[2,3,4,6].forEach(function(f){var d=gv(f,"divertente");if(f===6)h+=dgame(5,dline("⭐ Punti assegnati dall’admin",g.admin),g.admin);h+=dgame(f,dline("😂 Voti personaggio più divertente",d),d)})}
   else h+='<div class="dg"><div class="dgh"><span>Giochi 2, 3, 4, 6</span><b class="num">'+g.divertente+' pt</b></div>'+dline("😂 Voti personaggio più divertente",g.divertente)+'</div>'+dgame(5,dline("⭐ Punti assegnati dall’admin",g.admin),g.admin);
   var col=teamColor(g.squadra,sq);
@@ -613,14 +616,14 @@ function nameOf(id,list){var p=(list||(data&&data.partecipanti)||[]).filter(func
 function viewG1(){
   var me=data.io.id,others=data.partecipanti.filter(function(p){return p.id!==me}),d=draft(1);
   var filled=others.filter(function(p){return(d.ind[p.id]||"").trim()}).length;
-  return gameTitle(1)+'<p class="lead">Scrivi chi secondo te interpreta ciascuno. Ogni risposta giusta vale 1 punto (qualche errore di battitura è perdonato). Poi assegna <b>per forza</b> 👗 miglior costume e 🎁 miglior gadget.</p>'+
+  return gameTitle(1)+'<p class="lead">Scrivi chi secondo te interpreta ciascuno. Ogni risposta giusta vale 1 punto (qualche errore di battitura è perdonato). Poi assegna <b>per forza</b> 🌟 miglior interprete e 👗 miglior costume/gadget.</p>'+
     '<div class="g1">'+others.map(function(p){
       var v=d.ind[p.id]||"";
       return'<div class="gcard'+(v.trim()?" has":"")+'"><div class="top"><div class="gname">'+esc(p.nome)+'</div></div>'+
         '<input class="ginp" id="g1-'+p.id+'" data-g1="'+p.id+'" value="'+esc(v)+'" placeholder="Chi interpreta '+esc(p.nome)+'?" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-label="Personaggio di '+esc(p.nome)+'">'+
-        '<div class="flags"><button class="flag costume'+(d.costume===p.id?" on":"")+'" data-act="g1flag" data-k="costume" data-id="'+p.id+'" aria-pressed="'+(d.costume===p.id)+'"><span class="fi">👗</span>Miglior costume</button>'+
-        '<button class="flag gadget'+(d.gadget===p.id?" on":"")+'" data-act="g1flag" data-k="gadget" data-id="'+p.id+'" aria-pressed="'+(d.gadget===p.id)+'"><span class="fi">🎁</span>Miglior gadget</button></div></div>'}).join("")+'</div>'+
-    '<div class="bar"><div class="wrap"><div class="info"><b>'+filled+'/'+others.length+'</b> risposte · 👗 <b>'+(d.costume?esc(nameOf(d.costume)):"—")+'</b> · 🎁 <b>'+(d.gadget?esc(nameOf(d.gadget)):"—")+'</b></div><button class="btn primary" data-act="g1confirm">Conferma</button></div></div>';
+        '<div class="flags"><button class="flag costume'+(d.costume===p.id?" on":"")+'" data-act="g1flag" data-k="costume" data-id="'+p.id+'" aria-pressed="'+(d.costume===p.id)+'"><span class="fi">🌟</span>Miglior interprete</button>'+
+        '<button class="flag gadget'+(d.gadget===p.id?" on":"")+'" data-act="g1flag" data-k="gadget" data-id="'+p.id+'" aria-pressed="'+(d.gadget===p.id)+'"><span class="fi">👗</span>Miglior costume/gadget</button></div></div>'}).join("")+'</div>'+
+    '<div class="bar"><div class="wrap"><div class="info"><b>'+filled+'/'+others.length+'</b> risposte · 🌟 <b>'+(d.costume?esc(nameOf(d.costume)):"—")+'</b> · 👗 <b>'+(d.gadget?esc(nameOf(d.gadget)):"—")+'</b></div><button class="btn primary" data-act="g1confirm">Conferma</button></div></div>';
 }
 function teamsOf(){var t={};data.partecipanti.forEach(function(p){(t[p.squadra]=t[p.squadra]||[]).push(p)});return t}
 function viewTeamGame(f){
@@ -707,8 +710,8 @@ function viewAdminSerata(){
       var va=a.voti_admin||{};
       if(f===1){
         h+='<div class="card"><div class="k">Il voto dell’admin · obbligatorio</div><div class="avote">'+
-          '<div class="field"><label for="av-costume">👗 Miglior costume</label><select id="av-costume" data-av="costume" data-g="1">'+optionsHtml(va["1:costume"])+'</select></div>'+
-          '<div class="field"><label for="av-gadget">🎁 Miglior gadget</label><select id="av-gadget" data-av="gadget" data-g="1">'+optionsHtml(va["1:gadget"])+'</select></div></div></div>';
+          '<div class="field"><label for="av-costume">🌟 Miglior interprete</label><select id="av-costume" data-av="costume" data-g="1">'+optionsHtml(va["1:costume"])+'</select></div>'+
+          '<div class="field"><label for="av-gadget">👗 Miglior costume/gadget</label><select id="av-gadget" data-av="gadget" data-g="1">'+optionsHtml(va["1:gadget"])+'</select></div></div></div>';
       }else{
         h+='<div class="card"><div class="k">Il voto dell’admin · obbligatorio</div><div class="field"><label for="av-div">😂 Personaggio più divertente</label><select id="av-div" data-av="divertente" data-g="'+f+'">'+optionsHtml(va[f+":divertente"])+'</select></div></div>';
       }
@@ -754,7 +757,7 @@ function modalHtml(){
   if(m.kind==="g1"){
     var others=data.partecipanti.filter(function(p){return p.id!==data.io.id}),d=draft(1);
     var filled=others.filter(function(p){return(d.ind[p.id]||"").trim()}).length,miss=others.length-filled;
-    return wrap('<h2>Confermi le risposte?</h2><div class="sum"><div><span>Risposte scritte</span><b>'+filled+' / '+others.length+'</b></div><div><span>👗 Miglior costume</span><b>'+esc(nameOf(d.costume))+'</b></div><div><span>🎁 Miglior gadget</span><b>'+esc(nameOf(d.gadget))+'</b></div></div>'+(miss?'<p>⚠️ Hai lasciato '+miss+' rispost'+(miss===1?"a":"e")+' in bianco: valgono 0 punti.</p>':'')+'<p>Dopo la conferma non potrai più cambiarle.</p><div class="row"><button class="btn" data-act="closeModal">Ricontrolla</button><button class="btn primary" data-act="send" data-g="1"'+(ui.busy?" disabled":"")+'>'+(ui.busy?"Invio…":"Conferma")+'</button></div>',"Conferma gioco 1");
+    return wrap('<h2>Confermi le risposte?</h2><div class="sum"><div><span>Risposte scritte</span><b>'+filled+' / '+others.length+'</b></div><div><span>🌟 Miglior interprete</span><b>'+esc(nameOf(d.costume))+'</b></div><div><span>👗 Miglior costume/gadget</span><b>'+esc(nameOf(d.gadget))+'</b></div></div>'+(miss?'<p>⚠️ Hai lasciato '+miss+' rispost'+(miss===1?"a":"e")+' in bianco: valgono 0 punti.</p>':'')+'<p>Dopo la conferma non potrai più cambiarle.</p><div class="row"><button class="btn" data-act="closeModal">Ricontrolla</button><button class="btn primary" data-act="send" data-g="1"'+(ui.busy?" disabled":"")+'>'+(ui.busy?"Invio…":"Conferma")+'</button></div>',"Conferma gioco 1");
   }
   if(m.kind==="team"){
     var dd=draft(m.g),dv=data.partecipanti.filter(function(p){return p.id===dd.divertente})[0];
@@ -853,7 +856,7 @@ function pickOk(){
   rpc("cap_scegli",{p_pin:sess.pin,p_id:m.id,p_token:tok}).then(function(){
     sess.id=m.id;sess.token=tok;sess.nome=m.nome;saveSess();lastU="";
     return rpc("cap_stato",{p_pin:sess.pin,p_id:sess.id,p_token:sess.token});
-  }).then(function(d){ui.busy=false;ui.modal=null;data=null;setUser(d);render();confetti();buzz(80);if(VIP.indexOf(sess.nome)>=0)vipPop()})
+  }).then(function(d){ui.busy=false;ui.modal=null;data=null;setUser(d);render();confetti();buzz(80);if(VIP.indexOf(sess.nome)>=0&&vipOn())vipPop()})
   .catch(function(e){ui.busy=false;ui.modal=null;if(/PIN errato|SESSIONE/.test(e.message||""))userErr(e);else{toast(errMsg(e),true);loadNames();render()}});
 }
 function send(g){
@@ -868,7 +871,7 @@ function send(g){
 function adminDo(p,ok){ui.busy=true;render();return p.then(function(){ui.busy=false;if(ok)toast(ok);return loadAdmin()}).then(render).catch(function(e){ui.busy=false;toast(errMsg(e),true);render()})}
 function adminMissing(f){
   var va=(adata&&adata.voti_admin)||{};
-  if(f===1&&(!va["1:costume"]||!va["1:gadget"]))return"Prima di andare avanti assegna il tuo voto per 👗 miglior costume e 🎁 miglior gadget.";
+  if(f===1&&(!va["1:costume"]||!va["1:gadget"]))return"Prima di andare avanti assegna il tuo voto per 🌟 miglior interprete e 👗 miglior costume/gadget.";
   if(isTeamGame(f)&&!va[f+":divertente"])return"Prima di andare avanti vota il 😂 personaggio più divertente.";
   return"";
 }
@@ -907,7 +910,7 @@ root.addEventListener("click",function(e){
   if(act==="changeok"){var tok=sess.token,pid=sess.id;rpc("cap_esci",{p_pin:sess.pin,p_id:pid,p_token:tok}).catch(function(){});sess={pin:sess.pin};saveSess();data=null;lastU="";ui.draft={};saveDraft();ui.modal=null;ui.names=null;render();loadNames();return}
   /* game 1 */
   if(act==="g1flag"){var d1=draft(1),k=t.getAttribute("data-k"),pid1=+t.getAttribute("data-id");d1[k]=d1[k]===pid1?null:pid1;saveDraft();render();return}
-  if(act==="g1confirm"){var d=draft(1);if(!d.costume||!d.gadget){toast("Assegna sia 👗 miglior costume che 🎁 miglior gadget.",true);return}ui.modal={kind:"g1"};render();return}
+  if(act==="g1confirm"){var d=draft(1);if(!d.costume||!d.gadget){toast("Assegna sia 🌟 miglior interprete che 👗 miglior costume/gadget.",true);return}ui.modal={kind:"g1"};render();return}
   /* team games */
   if(act==="tsq"){var g=data.fase,dt=draft(g),s=t.getAttribute("data-s");dt.squadra=dt.squadra===s?null:s;saveDraft();render();return}
   if(act==="tdiv"){var g2=data.fase,dv=draft(g2),idv=+t.getAttribute("data-id");dv.divertente=dv.divertente===idv?null:idv;saveDraft();render();return}
@@ -969,7 +972,7 @@ root.addEventListener("submit",function(e){
       return rpc("cap_is_admin").then(function(isA){
         ui.busy=false;
         if(!isA){sb.auth.signOut();ui.loginErr="Questo account non è abilitato come admin.";render();return}
-        ui.admin=true;ui.modal=null;ui.atab="serata";lastA="";render();loadAdmin();
+        ui.admin=true;ui.modal=null;ui.atab="serata";lastA="";render();loadAdmin();if(vipOn())vipPop();
       });
     }).catch(function(e){ui.busy=false;ui.loginErr=errMsg(e);render()});
   }
